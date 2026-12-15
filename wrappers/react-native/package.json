@@ -55,7 +55,8 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/mattrglobal/pairing-crypto/mattrglobal-pairing-crypto-rn.git"
+    "url": "git+https://github.com/mattrglobal/pairing_crypto.git",
+    "directory": "wrappers/react-native"
   },
   "author": "Tobias Looker <tobias.looker@mattr.global> (https://github.com/mattrglobal/pairing-crypto)",
   "license": "Apache-2.0",
