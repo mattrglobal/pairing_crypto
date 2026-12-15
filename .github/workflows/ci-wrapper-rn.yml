@@ -12,6 +12,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build_test:
     name: Build & Test RN Wrapper
@@ -129,6 +132,11 @@ jobs:
     runs-on: macos-latest
     needs: [build_test, build_ios, build_android]
     if: "github.ref == 'refs/heads/master' && !contains(github.event.head_commit.message, 'chore(release): publish')"
+    # npm trusted publishing: the trusted publisher requires this environment, which only master can use
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         working-directory: ./wrappers/react-native
@@ -146,11 +154,15 @@ jobs:
           name: android-build-artifacts
           path: ./wrappers/react-native/android/lib
 
+      # No registry-url: npm auth comes from OIDC, so there's no token to write to .npmrc
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22.x
-          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later, and Node 22 ships npm 10
+      - name: Install npm 11
+        run: npm install -g npm@11.21.3
 
       - name: Enable corepack
         run: corepack enable
@@ -161,24 +173,27 @@ jobs:
       - name: Run yarn build
         run: yarn build
 
-      - name: Configure NPM JS User
+      - name: Configure git user
         run: |
           git config user.name "Mattr CI"
           git config user.email "npmjs_ci_mattr_public@mattr.global"
-          npm whoami
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN }}
 
-      - name: Publish unstable build
-        run: yarn publish:unstable
+      - name: Publish unstable build (OIDC, no npm token)
+        run: ./scripts/publish-unstable.sh
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN }}
+          # Verbose so npm's trusted publishing (oidc) log lines show in the job output
+          NPM_CONFIG_LOGLEVEL: verbose
 
   publish_release:
     name: Publish package release
     runs-on: macos-latest
     needs: [build_test, build_ios, build_android]
     if: "github.ref == 'refs/heads/master' && contains(github.event.head_commit.message, 'chore(release): publish')"
+    # npm trusted publishing: the trusted publisher requires this environment, which only master can use
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         working-directory: ./wrappers/react-native
@@ -196,11 +211,15 @@ jobs:
           name: android-build-artifacts
           path: ./wrappers/react-native/android/lib
 
+      # No registry-url: npm auth comes from OIDC, so there's no token to write to .npmrc
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22.x
-          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later, and Node 22 ships npm 10
+      - name: Install npm 11
+        run: npm install -g npm@11.21.3
 
       - name: Enable corepack
         run: corepack enable
@@ -211,15 +230,13 @@ jobs:
       - name: Run yarn build
         run: yarn build
 
-      - name: Configure NPM JS User
+      - name: Configure git user
         run: |
           git config user.name "Mattr CI"
           git config user.email "npmjs_ci_mattr_public@mattr.global"
-          npm whoami
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN }}
 
-      - name: Publish release build
-        run: yarn publish:release
+      - name: Publish release build (OIDC, no npm token)
+        run: ./scripts/publish.sh
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPMJS_TOKEN }}
+          # Verbose so npm's trusted publishing (oidc) log lines show in the job output
+          NPM_CONFIG_LOGLEVEL: verbose

@@ -12,7 +12,11 @@
     "browser": {
         "index.js": "lib/index.web.js"
     },
-    "repository": "https://github.com/mattrglobal/pairing_crypto",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/mattrglobal/pairing_crypto.git",
+        "directory": "wrappers/wasm"
+    },
     "files": [
         "lib/*"
     ],

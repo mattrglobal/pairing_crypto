@@ -1,0 +1,9 @@
+# npm trusted publishing: npm trusts these workflow files to publish @mattrglobal packages, and the publish
+# scripts control how they're published, so only navis can approve changes to them (or to this file)
+/.github/workflows/ci-wrapper-wasm.yml              @mattrglobal/navis
+/.github/workflows/ci-wrapper-rn.yml                @mattrglobal/navis
+/wrappers/wasm/scripts/publish.sh                   @mattrglobal/navis
+/wrappers/wasm/scripts/publish-unstable.sh          @mattrglobal/navis
+/wrappers/react-native/scripts/publish.sh           @mattrglobal/navis
+/wrappers/react-native/scripts/publish-unstable.sh  @mattrglobal/navis
+/.github/CODEOWNERS                                 @mattrglobal/navis
